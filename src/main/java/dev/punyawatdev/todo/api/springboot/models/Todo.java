@@ -21,10 +21,6 @@ public class Todo {
     @Field("title")
     private String title;
 
-    @Setter
-    @Field("user_id")
-    private String userId;
-
     @Field("completed")
     private boolean completed;
 
@@ -42,9 +38,8 @@ public class Todo {
         this.updatedAt = LocalDateTime.now();
     }
 
-    public Todo(String title, String userId) {
+    public Todo(String title) {
         this.title = title;
-        this.userId = userId;
         this.createdAt = LocalDateTime.now();
         this.updatedAt = LocalDateTime.now();
     }

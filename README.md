@@ -7,6 +7,7 @@ A RESTful API for managing todos built with Spring Boot and MongoDB.
 - Java 17
 - Spring Boot 3.5.8
 - Spring Data MongoDB
+- Swagger/OpenAPI 3.0
 - Maven
 - MongoDB (Docker)
 
@@ -40,6 +41,9 @@ server.port=8080
 spring.data.mongodb.host=localhost
 spring.data.mongodb.port=27017
 spring.data.mongodb.database=todo_db
+# Swagger/OpenAPI
+springdoc.api-docs.path=/api-docs
+springdoc.swagger-ui.path=/swagger-ui.html
 ```
 
 ### 4. Run Application
@@ -48,7 +52,11 @@ spring.data.mongodb.database=todo_db
 mvn spring-boot:run
 ```
 
-The API will be available at `http://localhost:8080`
+The API will be available at:
+
+- API Base URL: http://localhost:8080
+- Swagger UI: http://localhost:8080/swagger-ui.html
+- API Docs (JSON): http://localhost:8080/api-docs
 
 ### 5. Run Tests
 
@@ -58,13 +66,14 @@ mvn test
 
 ## ✅ API Endpoints
 
+> **Note:** You can explore and test all endpoints interactively at `http://localhost:8080/swagger-ui.html`
+
 ### Create Todo
 
 **POST** `/api/todos`
 
 **Headers:**
 
-- `User-Id: <user_id>`
 - `Content-Type: application/json`
 
 **Request Body:**
@@ -93,10 +102,6 @@ mvn test
 
 **GET** `/api/todos`
 
-**Headers:**
-
-- `User-Id: <user_id>`
-
 **Response:** `200 OK`
 
 ```json
@@ -123,10 +128,6 @@ mvn test
 ### Get Todo by ID
 
 **GET** `/api/todos/{id}`
-
-**Headers:**
-
-- `User-Id: <user_id>`
 
 **Response:** `200 OK`
 
@@ -156,7 +157,6 @@ mvn test
 
 **Headers:**
 
-- `User-Id: <user_id>`
 - `Content-Type: application/json`
 
 **Request Body:**
@@ -186,20 +186,14 @@ mvn test
 
 **DELETE** `/api/todos/{id}`
 
-**Headers:**
-
-- `User-Id: <user_id>`
-
 **Response:** `204 No Content`
 
 ---
 
 ## ✅ Business Rules
 
-- Users can create up to 10 todos maximum
-- Todo titles must be unique per user
 - Todo titles are required (1-200 characters)
-- Users can only access their own todos
+- Authentication will be added when Auth service is implemented
 
 ## ✅ Project Structure
 
@@ -208,6 +202,7 @@ src/main/java/com/example/todoapi/
 ├── TodoApiApplication.java          # Main application class
 ├── config/
 │   └── MongoConfig.java            # MongoDB configuration
+│   └── SwaggerConfig.java          # Swagger/OpenAPI configuration
 ├── controllers/
 │   └── TodoController.java         # REST endpoints
 ├── services/
@@ -236,7 +231,7 @@ src/test/java/com/example/todoapi/
 
 MIT License
 
-### ⭐ Bonus: Flow การทำงานของ Request/Response
+### ⭐ Flow การทำงานของ Request/Response
 
 ```
 Client Request

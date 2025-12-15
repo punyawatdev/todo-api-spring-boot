@@ -34,103 +34,65 @@ public class TodoServiceImplTest {
     }
 
     @Test
-    @DisplayName("Should create todo successfully when user has less than 10 todos")
+    @DisplayName("Should create todo successfully")
     void testCreateTodo_Success() {
         // Arrange (preparing data)
-        String userId = "user123";
         String title = "Learn Unit Testing";
         CreateTodoRequest request = new CreateTodoRequest();
         request.setTitle(title);
 
-        // Mock: countByUserId return 5 (less than 10)
-        when(todoRepository.countByUserId(userId)).thenReturn(5L);
-
-        // Mock: existsByUserIdAndTitle return false (not a duplicate)
-        when(todoRepository.existsByUserIdAndTitle(userId, title))
-                .thenReturn(false);
-
         // Mock: save return Todo object
-        Todo savedTodo = new Todo(title, userId);
+        Todo savedTodo = new Todo(title);
         savedTodo.setId("todo123");
         when(todoRepository.save(any(Todo.class))).thenReturn(savedTodo);
 
         // Act (testing)
-        Todo result = todoService.createTodo(request, userId);
+        Todo result = todoService.createTodo(request);
 
         // Assert (check result)
         assertNotNull(result);
         assertEquals("todo123", result.getId());
         assertEquals("Learn Unit Testing", result.getTitle());
-        assertEquals(userId, result.getUserId());
 
         // Verify: check method is calling
-        verify(todoRepository, times(1)).countByUserId(userId);
-        verify(todoRepository, times(1)).existsByUserIdAndTitle(userId, "Learn Unit Testing");
         verify(todoRepository, times(1)).save(any(Todo.class));
     }
 
     @Test
-    @DisplayName("Should throw exception when user has 10 or more todos")
+    @DisplayName("Should return list of all todos")
     void testCreateTodo_ExceedLimit() {
         // Arrange
-        String userId = "user123";
-        CreateTodoRequest request = new CreateTodoRequest();
-        request.setTitle("New Todo");
-
-        // Mock: countByUserId return 10 (over limit)
-        when(todoRepository.countByUserId(userId)).thenReturn(10L);
-
-        // Act & Assert
-        IllegalStateException exception = assertThrows(
-                IllegalStateException.class,
-                () -> todoService.createTodo(request, userId)
-        );
-
-        assertEquals("Cannot create more than 10 todos", exception.getMessage());
-
-        // Verify: Should not be call save because throw exception before
-        verify(todoRepository, times(1)).countByUserId(userId);
-        verify(todoRepository, never()).save(any(Todo.class));
-    }
-
-    @Test
-    @DisplayName("Should return list of todos for user")
-    void testGetAllTodosByUser() {
-        // Arrange
-        String userId = "user123";
         List<Todo> mockTodos = Arrays.asList(
-                new Todo("Todo 1", userId),
-                new Todo("Todo 2", userId)
+                new Todo("Todo 1"),
+                new Todo("Todo 2")
         );
 
-        when(todoRepository.findByUserId(userId)).thenReturn(mockTodos);
+        when(todoRepository.findAll()).thenReturn(mockTodos);
 
         // Act
-        List<Todo> result = todoService.getAllTodosByUser(userId);
+        List<Todo> result = todoService.getAllTodos();
 
         // Assert
         assertEquals(2, result.size());
-        verify(todoRepository, times(1)).findByUserId(userId);
+        verify(todoRepository, times(1)).findAll();
     }
 
     @Test
-    @DisplayName("Should return todo when id exists and user is owner")
+    @DisplayName("Should return todo when id exists")
     void testGetTodoById_Success() {
         // Arrange
         String todoId = "todo123";
-        String userId = "user123";
-        Todo mockTodo = new Todo("Test Todo", userId);
+        Todo mockTodo = new Todo("Test Todo");
         mockTodo.setId(todoId);
 
         when(todoRepository.findById(todoId)).thenReturn(Optional.of(mockTodo));
 
         // Act
-        Todo result = todoService.getTodoById(todoId, userId);
+        Todo result = todoService.getTodoById(todoId);
 
         // Assert
         assertNotNull(result);
         assertEquals(todoId, result.getId());
-        assertEquals(userId, result.getUserId());
     }
 
     @Test
@@ -138,37 +100,14 @@ public class TodoServiceImplTest {
     void testGetTodoById_NotFound() {
         // Arrange
         String todoId = "nonexistent";
-        String userId = "user123";
 
         when(todoRepository.findById(todoId)).thenReturn(Optional.empty());
 
         // Act & Assert
         assertThrows(
                 TodoNotFoundException.class,
-                () -> todoService.getTodoById(todoId, userId)
+                () -> todoService.getTodoById(todoId)
         );
-    }
-
-    @Test
-    @DisplayName("Should throw exception when user is not the owner")
-    void testGetTodoById_WrongOwner() {
-        // Arrange
-        String todoId = "todo123";
-        String ownerId = "user123";
-        String wrongUserId = "user456";
-
-        Todo mockTodo = new Todo("Test Todo", ownerId);
-        mockTodo.setId(todoId);
-
-        when(todoRepository.findById(todoId)).thenReturn(Optional.of(mockTodo));
-
-        // Act & Assert
-        IllegalStateException exception = assertThrows(
-                IllegalStateException.class,
-                () -> todoService.getTodoById(todoId, wrongUserId)
-        );
-
-        assertEquals("You don't have permission to access this todo", exception.getMessage());
     }
 
     @Test
@@ -176,9 +115,8 @@ public class TodoServiceImplTest {
     void testUpdateTodo_Success() {
         // Arrange
         String todoId = "todo123";
-        String userId = "user123";
 
-        Todo existingTodo = new Todo("Old Title", userId);
+        Todo existingTodo = new Todo("Old Title");
         existingTodo.setId(todoId);
 
         UpdateTodoRequest request = new UpdateTodoRequest();
@@ -189,7 +127,7 @@ public class TodoServiceImplTest {
         when(todoRepository.save(any(Todo.class))).thenReturn(existingTodo);
 
         // Act
-        Todo result = todoService.updateTodo(todoId, request, userId);
+        Todo result = todoService.updateTodo(todoId, request);
 
         // Assert
         assertEquals("New Title", result.getTitle());
@@ -197,22 +135,20 @@ public class TodoServiceImplTest {
         verify(todoRepository, times(1)).save(existingTodo);
     }
 
-
     @Test
     @DisplayName("Should delete todo successfully")
     void testDeleteTodo_Success() {
         // Arrange
         String todoId = "todo123";
-        String userId = "user123";
 
-        Todo mockTodo = new Todo("Test Todo", userId);
+        Todo mockTodo = new Todo("Test Todo");
         mockTodo.setId(todoId);
 
         when(todoRepository.findById(todoId)).thenReturn(Optional.of(mockTodo));
         doNothing().when(todoRepository).delete(mockTodo);
 
         // Act
-        todoService.deleteTodo(todoId, userId);
+        todoService.deleteTodo(todoId);
 
         // Assert
         verify(todoRepository, times(1)).delete(mockTodo);

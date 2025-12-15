@@ -41,15 +41,14 @@ public class TodoControllerTest {
         CreateTodoRequest request = new CreateTodoRequest();
         request.setTitle("Learn Testing");
 
-        Todo mockTodo = new Todo("Learn Testing", "user123");
+        Todo mockTodo = new Todo("Learn Testing");
         mockTodo.setId("todo123");
 
-        when(todoService.createTodo(any(CreateTodoRequest.class), eq("user123")))
+        when(todoService.createTodo(any(CreateTodoRequest.class)))
                 .thenReturn(mockTodo);
 
         // Act & Assert
         mockMvc.perform(post("/api/todos")
-                        .header("User-Id", "user123")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isCreated())
@@ -59,7 +58,7 @@ public class TodoControllerTest {
 
     @Test
     void testCreateTodo_ValidationError() throws Exception {
-        // Arrange: title ว่าง (ไม่ผ่าน @NotBlank)
+        // Arrange: title empty (@NotBlank)
         CreateTodoRequest request = new CreateTodoRequest();
         request.setTitle("");
 
@@ -75,15 +74,14 @@ public class TodoControllerTest {
     void testGetAllTodos_Success() throws Exception {
         // Arrange
         List<Todo> mockTodos = Arrays.asList(
-                new Todo("Todo 1", "user123"),
-                new Todo("Todo 2", "user123")
+                new Todo("Todo 1"),
+                new Todo("Todo 2")
         );
 
-        when(todoService.getAllTodosByUser("user123")).thenReturn(mockTodos);
+        when(todoService.getAllTodos()).thenReturn(mockTodos);
 
         // Act & Assert
-        mockMvc.perform(get("/api/todos")
-                        .header("User-Id", "user123"))
+        mockMvc.perform(get("/api/todos"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(2))
                 .andExpect(jsonPath("$[0].title").value("Todo 1"))
@@ -93,14 +91,13 @@ public class TodoControllerTest {
     @Test
     void testGetTodo_Success() throws Exception {
         // Arrange
-        Todo mockTodo = new Todo("Test Todo", "user123");
+        Todo mockTodo = new Todo("Test Todo");
         mockTodo.setId("todo123");
 
-        when(todoService.getTodoById("todo123", "user123")).thenReturn(mockTodo);
+        when(todoService.getTodoById("todo123")).thenReturn(mockTodo);
 
         // Act & Assert
-        mockMvc.perform(get("/api/todos/todo123")
-                        .header("User-Id", "user123"))
+        mockMvc.perform(get("/api/todos/todo123"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value("todo123"))
                 .andExpect(jsonPath("$.title").value("Test Todo"));
@@ -109,12 +106,11 @@ public class TodoControllerTest {
     @Test
     void testGetTodo_NotFound() throws Exception {
         // Arrange
-        when(todoService.getTodoById("nonexistent", "user123"))
+        when(todoService.getTodoById("nonexistent"))
                 .thenThrow(new TodoNotFoundException("Todo not found"));
 
         // Act & Assert
-        mockMvc.perform(get("/api/todos/nonexistent")
-                        .header("User-Id", "user123"))
+        mockMvc.perform(get("/api/todos/nonexistent"))
                 .andExpect(status().isNotFound());
     }
 
@@ -125,16 +121,15 @@ public class TodoControllerTest {
         request.setTitle("Updated Title");
         request.setCompleted(true);
 
-        Todo updatedTodo = new Todo("Updated Title", "user123");
+        Todo updatedTodo = new Todo("Updated Title");
         updatedTodo.setId("todo123");
         updatedTodo.setCompleted(true);
 
-        when(todoService.updateTodo(eq("todo123"), any(UpdateTodoRequest.class), eq("user123")))
+        when(todoService.updateTodo(eq("todo123"), any(UpdateTodoRequest.class)))
                 .thenReturn(updatedTodo);
 
         // Act & Assert
         mockMvc.perform(put("/api/todos/todo123")
-                        .header("User-Id", "user123")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk())
@@ -145,8 +140,7 @@ public class TodoControllerTest {
     @Test
     void testDeleteTodo_Success() throws Exception {
         // Act & Assert
-        mockMvc.perform(delete("/api/todos/todo123")
-                        .header("User-Id", "user123"))
+        mockMvc.perform(delete("/api/todos/todo123"))
                 .andExpect(status().isNoContent());
     }
 }
