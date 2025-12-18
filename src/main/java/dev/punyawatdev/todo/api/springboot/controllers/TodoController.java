@@ -36,7 +36,14 @@ public class TodoController {
     @Operation(summary = "Create a new todo", description = "Creates a new todo item")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "201", description = "Todo created successfully"),
-            @ApiResponse(responseCode = "400", description = "Invalid input")
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Invalid input",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = ErrorResponse.class)
+                    )
+            )
     })
     public ResponseEntity<TodoResponse> createTodo(
             @Valid @RequestBody CreateTodoRequest request

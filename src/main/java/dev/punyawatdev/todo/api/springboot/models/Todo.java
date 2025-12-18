@@ -1,6 +1,8 @@
 package dev.punyawatdev.todo.api.springboot.models;
 
+import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.Id;
@@ -11,18 +13,23 @@ import org.springframework.data.mongodb.core.mapping.Field;
 import java.time.LocalDateTime;
 
 @Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
 @Document(collection = "todos")
 public class Todo {
 
-    @Setter
     @Id
     private String id;
 
     @Field("title")
     private String title;
 
+    @Field("description")
+    private String description;
+
     @Field("completed")
-    private boolean completed;
+    private boolean completed = false;
 
     @CreatedDate
     @Field("created_at")
@@ -33,25 +40,10 @@ public class Todo {
     private LocalDateTime updatedAt;
 
     // Constructors
-    public Todo() {
-        this.createdAt = LocalDateTime.now();
-        this.updatedAt = LocalDateTime.now();
-    }
-
-    public Todo(String title) {
+    public Todo(String title, String description) {
         this.title = title;
+        this.description = description;
         this.createdAt = LocalDateTime.now();
-        this.updatedAt = LocalDateTime.now();
-    }
-
-    // Getters and Setters
-    public void setTitle(String title) {
-        this.title = title;
-        this.updatedAt = LocalDateTime.now();
-    }
-
-    public void setCompleted(boolean completed) {
-        this.completed = completed;
         this.updatedAt = LocalDateTime.now();
     }
 }
