@@ -37,12 +37,12 @@ public class TodoServiceImplTest {
     @DisplayName("Should create todo successfully")
     void testCreateTodo_Success() {
         // Arrange (preparing data)
-        String title = "Learn Unit Testing";
         CreateTodoRequest request = new CreateTodoRequest();
-        request.setTitle(title);
+        request.setTitle("Learn Unit Testing");
+        request.setDescription("How to Testing");
 
-        // Mock: save return Todo object
-        Todo savedTodo = new Todo(title);
+        // Mock data
+        Todo savedTodo = new Todo("Learn Unit Testing", "How to Testing");
         savedTodo.setId("todo123");
         when(todoRepository.save(any(Todo.class))).thenReturn(savedTodo);
 
@@ -53,6 +53,7 @@ public class TodoServiceImplTest {
         assertNotNull(result);
         assertEquals("todo123", result.getId());
         assertEquals("Learn Unit Testing", result.getTitle());
+        assertEquals("How to Testing", result.getDescription());
 
         // Verify: check method is calling
         verify(todoRepository, times(1)).save(any(Todo.class));
@@ -60,11 +61,11 @@ public class TodoServiceImplTest {
 
     @Test
     @DisplayName("Should return list of all todos")
-    void testCreateTodo_ExceedLimit() {
+    void testGetAllTodos_Success() {
         // Arrange
         List<Todo> mockTodos = Arrays.asList(
-                new Todo("Todo 1"),
-                new Todo("Todo 2")
+                new Todo("Todo 1", "Description 1"),
+                new Todo("Todo 2", "Description 2")
         );
 
         when(todoRepository.findAll()).thenReturn(mockTodos);
@@ -82,7 +83,7 @@ public class TodoServiceImplTest {
     void testGetTodoById_Success() {
         // Arrange
         String todoId = "todo123";
-        Todo mockTodo = new Todo("Test Todo");
+        Todo mockTodo = new Todo("Test Todo", "Test Description");
         mockTodo.setId(todoId);
 
         when(todoRepository.findById(todoId)).thenReturn(Optional.of(mockTodo));
@@ -116,11 +117,12 @@ public class TodoServiceImplTest {
         // Arrange
         String todoId = "todo123";
 
-        Todo existingTodo = new Todo("Old Title");
+        Todo existingTodo = new Todo("Old Title", "Old Description");
         existingTodo.setId(todoId);
 
         UpdateTodoRequest request = new UpdateTodoRequest();
         request.setTitle("New Title");
+        request.setDescription("New Description");
         request.setCompleted(true);
 
         when(todoRepository.findById(todoId)).thenReturn(Optional.of(existingTodo));
@@ -131,6 +133,100 @@ public class TodoServiceImplTest {
 
         // Assert
         assertEquals("New Title", result.getTitle());
+        assertEquals("New Description", result.getDescription());
+        assertTrue(result.isCompleted());
+        verify(todoRepository, times(1)).save(existingTodo);
+    }
+
+    @Test
+    @DisplayName("Should update todo empty title field")
+    void testUpdateTodo_EmptyTitle() {
+        // Arrange
+        String todoId = "todo123";
+
+        Todo existingTodo = new Todo("Old Title", "Old Description");
+        existingTodo.setId(todoId);
+
+        UpdateTodoRequest request = new UpdateTodoRequest();
+        request.setTitle("");
+
+        when(todoRepository.findById(todoId)).thenReturn(Optional.of(existingTodo));
+        when(todoRepository.save(any(Todo.class))).thenReturn(existingTodo);
+
+        // Act
+        Todo result = todoService.updateTodo(todoId, request);
+
+        // Assert
+        assertEquals("Old Title", result.getTitle());
+        verify(todoRepository, times(1)).save(existingTodo);
+    }
+
+    @Test
+    @DisplayName("Should update todo only title field")
+    void testUpdateTodo_OnlyTitle() {
+        // Arrange
+        String todoId = "todo123";
+
+        Todo existingTodo = new Todo("Old Title", "Old Description");
+        existingTodo.setId(todoId);
+
+        UpdateTodoRequest request = new UpdateTodoRequest();
+        request.setTitle("New Title");
+
+        when(todoRepository.findById(todoId)).thenReturn(Optional.of(existingTodo));
+        when(todoRepository.save(any(Todo.class))).thenReturn(existingTodo);
+
+        // Act
+        Todo result = todoService.updateTodo(todoId, request);
+
+        // Assert
+        assertEquals("New Title", result.getTitle());
+        verify(todoRepository, times(1)).save(existingTodo);
+    }
+
+    @Test
+    @DisplayName("Should update todo only description field")
+    void testUpdateTodo_OnlyDescription() {
+        // Arrange
+        String todoId = "todo123";
+
+        Todo existingTodo = new Todo("Old Title", "Old Description");
+        existingTodo.setId(todoId);
+
+        UpdateTodoRequest request = new UpdateTodoRequest();
+        request.setDescription("New Description");
+
+        when(todoRepository.findById(todoId)).thenReturn(Optional.of(existingTodo));
+        when(todoRepository.save(any(Todo.class))).thenReturn(existingTodo);
+
+        // Act
+        Todo result = todoService.updateTodo(todoId, request);
+
+        // Assert
+        assertEquals("Old Title", result.getTitle());
+        assertEquals("New Description", result.getDescription());
+        verify(todoRepository, times(1)).save(existingTodo);
+    }
+
+    @Test
+    @DisplayName("Should update todo only completed field")
+    void testUpdateTodo_OnlyCompleted() {
+        // Arrange
+        String todoId = "todo123";
+
+        Todo existingTodo = new Todo("Old Title", "Old Description");
+        existingTodo.setId(todoId);
+
+        UpdateTodoRequest request = new UpdateTodoRequest();
+        request.setCompleted(true);
+
+        when(todoRepository.findById(todoId)).thenReturn(Optional.of(existingTodo));
+        when(todoRepository.save(any(Todo.class))).thenReturn(existingTodo);
+
+        // Act
+        Todo result = todoService.updateTodo(todoId, request);
+
+        // Assert
         assertTrue(result.isCompleted());
         verify(todoRepository, times(1)).save(existingTodo);
     }
@@ -141,7 +237,7 @@ public class TodoServiceImplTest {
         // Arrange
         String todoId = "todo123";
 
-        Todo mockTodo = new Todo("Test Todo");
+        Todo mockTodo = new Todo("Test Todo", "Test Description");
         mockTodo.setId(todoId);
 
         when(todoRepository.findById(todoId)).thenReturn(Optional.of(mockTodo));

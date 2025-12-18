@@ -19,7 +19,7 @@ public class TodoServiceImpl implements TodoService {
 
     @Override
     public Todo createTodo(CreateTodoRequest request) {
-        Todo todo = new Todo(request.getTitle());
+        Todo todo = new Todo(request.getTitle(), request.getDescription());
         return todoRepository.save(todo);
     }
 
@@ -40,6 +40,10 @@ public class TodoServiceImpl implements TodoService {
 
         if (request.getTitle() != null && !request.getTitle().isEmpty()) {
             todo.setTitle(request.getTitle());
+        }
+
+        if (request.getDescription() != null) {
+            todo.setDescription(request.getDescription());
         }
 
         if (request.getCompleted() != null) {

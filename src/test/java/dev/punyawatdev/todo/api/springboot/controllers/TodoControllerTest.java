@@ -40,8 +40,9 @@ public class TodoControllerTest {
         // Arrange
         CreateTodoRequest request = new CreateTodoRequest();
         request.setTitle("Learn Testing");
+        request.setDescription("How to Testing");
 
-        Todo mockTodo = new Todo("Learn Testing");
+        Todo mockTodo = new Todo("Learn Testing", "How to Testing");
         mockTodo.setId("todo123");
 
         when(todoService.createTodo(any(CreateTodoRequest.class)))
@@ -53,7 +54,8 @@ public class TodoControllerTest {
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value("todo123"))
-                .andExpect(jsonPath("$.title").value("Learn Testing"));
+                .andExpect(jsonPath("$.title").value("Learn Testing"))
+                .andExpect(jsonPath("$.description").value("How to Testing"));
     }
 
     @Test
@@ -64,7 +66,6 @@ public class TodoControllerTest {
 
         // Act & Assert
         mockMvc.perform(post("/api/todos")
-                        .header("User-Id", "user123")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isBadRequest());
@@ -74,8 +75,8 @@ public class TodoControllerTest {
     void testGetAllTodos_Success() throws Exception {
         // Arrange
         List<Todo> mockTodos = Arrays.asList(
-                new Todo("Todo 1"),
-                new Todo("Todo 2")
+                new Todo("Todo 1", "Todo Description 1"),
+                new Todo("Todo 2", "Todo Description 2")
         );
 
         when(todoService.getAllTodos()).thenReturn(mockTodos);
@@ -85,13 +86,15 @@ public class TodoControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(2))
                 .andExpect(jsonPath("$[0].title").value("Todo 1"))
-                .andExpect(jsonPath("$[1].title").value("Todo 2"));
+                .andExpect(jsonPath("$[0].description").value("Todo Description 1"))
+                .andExpect(jsonPath("$[1].title").value("Todo 2"))
+                .andExpect(jsonPath("$[1].description").value("Todo Description 2"));
     }
 
     @Test
     void testGetTodo_Success() throws Exception {
         // Arrange
-        Todo mockTodo = new Todo("Test Todo");
+        Todo mockTodo = new Todo("Test Todo", "Test Todo Description");
         mockTodo.setId("todo123");
 
         when(todoService.getTodoById("todo123")).thenReturn(mockTodo);
@@ -100,7 +103,8 @@ public class TodoControllerTest {
         mockMvc.perform(get("/api/todos/todo123"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value("todo123"))
-                .andExpect(jsonPath("$.title").value("Test Todo"));
+                .andExpect(jsonPath("$.title").value("Test Todo"))
+                .andExpect(jsonPath("$.description").value("Test Todo Description"));
     }
 
     @Test
@@ -119,9 +123,10 @@ public class TodoControllerTest {
         // Arrange
         UpdateTodoRequest request = new UpdateTodoRequest();
         request.setTitle("Updated Title");
+        request.setDescription("Updated Description");
         request.setCompleted(true);
 
-        Todo updatedTodo = new Todo("Updated Title");
+        Todo updatedTodo = new Todo("Updated Title", "Updated Description");
         updatedTodo.setId("todo123");
         updatedTodo.setCompleted(true);
 
@@ -134,6 +139,7 @@ public class TodoControllerTest {
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.title").value("Updated Title"))
+                .andExpect(jsonPath("$.description").value("Updated Description"))
                 .andExpect(jsonPath("$.completed").value(true));
     }
 
