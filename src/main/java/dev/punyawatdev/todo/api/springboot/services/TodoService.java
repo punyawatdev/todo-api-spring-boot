@@ -7,14 +7,14 @@ import dev.punyawatdev.todo.api.springboot.models.Todo;
 import java.util.List;
 
 public interface TodoService {
-    Todo createTodo(CreateTodoRequest request);
+    Todo createTodo(String userId, CreateTodoRequest request);
 
-    List<Todo> getAllTodos();
+    List<Todo> getAllTodos(String userId);
 
-    Todo getTodoById(String id);
+    Todo getTodoById(String id, String userId);
 
-    Todo updateTodo(String id, UpdateTodoRequest request);
+    Todo updateTodo(String id, String userId, UpdateTodoRequest request);
 
-    void deleteTodo(String id);
+    void deleteTodo(String id, String userId);
 }
 

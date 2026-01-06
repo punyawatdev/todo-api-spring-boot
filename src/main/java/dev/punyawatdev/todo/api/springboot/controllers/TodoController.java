@@ -1,16 +1,18 @@
 package dev.punyawatdev.todo.api.springboot.controllers;
 
 import dev.punyawatdev.todo.api.springboot.dtos.CreateTodoRequest;
+import dev.punyawatdev.todo.api.springboot.dtos.ErrorResponse;
 import dev.punyawatdev.todo.api.springboot.dtos.TodoResponse;
 import dev.punyawatdev.todo.api.springboot.dtos.UpdateTodoRequest;
-import dev.punyawatdev.todo.api.springboot.exceptions.ErrorResponse;
 import dev.punyawatdev.todo.api.springboot.models.Todo;
 import dev.punyawatdev.todo.api.springboot.services.TodoService;
+import dev.punyawatdev.todo.api.springboot.util.SecurityUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -24,6 +26,7 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/api/todos")
 @Tag(name = "Todo API", description = "API for managing todos")
+@SecurityRequirement(name = "Bearer Authentication")
 public class TodoController {
 
     private final TodoService todoService;
@@ -48,7 +51,8 @@ public class TodoController {
     public ResponseEntity<TodoResponse> createTodo(
             @Valid @RequestBody CreateTodoRequest request
     ) {
-        Todo todo = todoService.createTodo(request);
+        String userId = SecurityUtils.getCurrentUserId();
+        Todo todo = todoService.createTodo(userId, request);
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(new TodoResponse(todo));
     }
@@ -57,7 +61,8 @@ public class TodoController {
     @Operation(summary = "Get all todos", description = "Retrieves all todo items")
     @ApiResponse(responseCode = "200", description = "Successfully retrieved todos")
     public ResponseEntity<List<TodoResponse>> getAllTodos() {
-        List<Todo> todos = todoService.getAllTodos();
+        String userId = SecurityUtils.getCurrentUserId();
+        List<Todo> todos = todoService.getAllTodos(userId);
         List<TodoResponse> responses = todos.stream()
                 .map(TodoResponse::new)
                 .collect(Collectors.toList());
@@ -78,7 +83,8 @@ public class TodoController {
             )
     })
     public ResponseEntity<TodoResponse> getTodo(@PathVariable String id) {
-        Todo todo = todoService.getTodoById(id);
+        String userId = SecurityUtils.getCurrentUserId();
+        Todo todo = todoService.getTodoById(id, userId);
         return ResponseEntity.ok(new TodoResponse(todo));
     }
 
@@ -99,7 +105,8 @@ public class TodoController {
             @PathVariable String id,
             @Valid @RequestBody UpdateTodoRequest request
     ) {
-        Todo todo = todoService.updateTodo(id, request);
+        String userId = SecurityUtils.getCurrentUserId();
+        Todo todo = todoService.updateTodo(id, userId, request);
         return ResponseEntity.ok(new TodoResponse(todo));
     }
 
@@ -117,7 +124,8 @@ public class TodoController {
             )
     })
     public ResponseEntity<Void> deleteTodo(@PathVariable String id) {
-        todoService.deleteTodo(id);
+        String userId = SecurityUtils.getCurrentUserId();
+        todoService.deleteTodo(id, userId);
         return ResponseEntity.noContent().build();
     }
 }
