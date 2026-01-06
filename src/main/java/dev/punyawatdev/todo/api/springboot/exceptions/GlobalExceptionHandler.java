@@ -2,6 +2,8 @@ package dev.punyawatdev.todo.api.springboot.exceptions;
 
 import dev.punyawatdev.todo.api.springboot.dtos.ErrorResponse;
 import jakarta.servlet.http.HttpServletRequest;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -16,6 +18,7 @@ import java.util.Map;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    private static final Logger logger = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     /**
      * TodoNotFoundException → 404
@@ -73,6 +76,7 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(BadCredentialsException.class)
     public ResponseEntity<ErrorResponse> handleBadCredentials(
+            BadCredentialsException ex,
             HttpServletRequest request
     ) {
         ErrorResponse error = new ErrorResponse(
@@ -81,6 +85,7 @@ public class GlobalExceptionHandler {
                 "Invalid username or password",
                 request.getRequestURI()
         );
+        logger.warn("Authentication failed: {}", ex.getMessage());
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(error);
     }
 
@@ -115,15 +120,16 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleGenericException(
+            Exception ex,
             HttpServletRequest request
     ) {
-        // Log error สำหรับ developer
-        // logger.error("Unexpected error occurred", ex);
+        // Log error สำหรับ developer (stacktrace) แต่ไม่เปิดเผยให้ client
+        logger.error("Unexpected error occurred on {}", request.getRequestURI(), ex);
 
         ErrorResponse error = new ErrorResponse(
                 HttpStatus.INTERNAL_SERVER_ERROR.value(),
                 "INTERNAL_SERVER_ERROR",
-                "An unexpected error occurred. Please try again later.", // ไม่แสดง ex.getMessage()
+                "An unexpected error occurred. Please try again later.",
                 request.getRequestURI()
         );
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);

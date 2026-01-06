@@ -75,8 +75,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             }
 
         } catch (JwtException e) {
-            // Token ไม่ถูกต้อง หรือหมดอายุ
-            logger.error("Cannot set user authentication: {}", e);
+            // Token ไม่ถูกต้อง หรือหมดอายุ -> ล้าง context และ log เป็น warning
+            SecurityContextHolder.clearContext();
+            logger.warn("Invalid JWT token", e);
         }
 
         // 11. ส่งต่อไปยัง filter ถัดไป
