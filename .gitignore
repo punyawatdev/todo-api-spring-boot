@@ -1,3 +1,4 @@
+### Maven ###
 HELP.md
 target/
 .mvn/wrapper/maven-wrapper.jar
@@ -31,3 +32,28 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# ===== Java =====
+*.class
+*.log
+
+# ===== Spring Boot =====
+*.jar
+*.war
+*.ear
+*.nar
+
+# ===== IDEs =====
+# IntelliJ IDEA
+.idea/
+out/
+
+# ===== OS =====
+.DS_Store
+Thumbs.db
+
+# ===== Logs =====
+logs/
+
+# ===== Environment files =====
+.env
