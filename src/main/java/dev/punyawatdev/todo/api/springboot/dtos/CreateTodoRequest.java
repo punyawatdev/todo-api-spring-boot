@@ -2,12 +2,10 @@ package dev.punyawatdev.todo.api.springboot.dtos;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
-import lombok.Getter;
+import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
-@Getter
-@Setter
+@Data
 @NoArgsConstructor
 public class CreateTodoRequest {
     @NotBlank(message = "Title is required")

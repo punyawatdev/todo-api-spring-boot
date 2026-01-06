@@ -1,11 +1,11 @@
 package dev.punyawatdev.todo.api.springboot.dtos;
 
 import dev.punyawatdev.todo.api.springboot.models.Todo;
-import lombok.Getter;
+import lombok.Data;
 
 import java.time.LocalDateTime;
 
-@Getter
+@Data
 public class TodoResponse {
     private final String id;
     private final String title;
