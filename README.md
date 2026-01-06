@@ -2,7 +2,7 @@
 
 A RESTful API for managing todos built with Spring Boot and MongoDB.
 
-## ✅ Technologies
+## Technologies
 
 - Java 17
 - Spring Boot 3.5.8
@@ -11,13 +11,13 @@ A RESTful API for managing todos built with Spring Boot and MongoDB.
 - Maven
 - MongoDB (Docker)
 
-## ✅ Prerequisites
+## Prerequisites
 
 - JDK 17 or higher
 - Maven 3.6+
 - Docker Desktop (for MongoDB)
 
-## ✅ Setup and Run
+## Setup and Run
 
 ### 1. Start MongoDB
 
@@ -55,7 +55,7 @@ mvn spring-boot:run
 The API will be available at:
 
 - API Base URL: http://localhost:8080
-- Swagger UI: http://localhost:8080/swagger-ui.html
+- Swagger UI: http://localhost:8080/swagger-ui/index.html
 - API Docs (JSON): http://localhost:8080/api-docs
 
 ### 5. Run Tests
@@ -64,7 +64,7 @@ The API will be available at:
 mvn test
 ```
 
-## ✅ API Endpoints
+## API Endpoints
 
 > **Note:** You can explore and test all endpoints interactively at `http://localhost:8080/swagger-ui.html`
 
@@ -80,7 +80,8 @@ mvn test
 
 ```json
 {
-  "title": "Learn Spring Boot"
+  "title": "Learn Spring Boot",
+  "description": "What is Spring Boot?"
 }
 ```
 
@@ -90,6 +91,7 @@ mvn test
 {
   "id": "507f1f77bcf86cd799439011",
   "title": "Learn Spring Boot",
+  "description": "What is Spring Boot?",
   "completed": false,
   "createdAt": "2024-01-15T10:30:00",
   "updatedAt": "2024-01-15T10:30:00"
@@ -109,6 +111,7 @@ mvn test
   {
     "id": "507f1f77bcf86cd799439011",
     "title": "Learn Spring Boot",
+    "description": "What is Spring Boot?",
     "completed": false,
     "createdAt": "2024-01-15T10:30:00",
     "updatedAt": "2024-01-15T10:30:00"
@@ -116,6 +119,7 @@ mvn test
   {
     "id": "507f1f77bcf86cd799439012",
     "title": "Build REST API",
+    "description": "Done!!",
     "completed": true,
     "createdAt": "2024-01-15T11:00:00",
     "updatedAt": "2024-01-15T12:00:00"
@@ -135,6 +139,7 @@ mvn test
 {
   "id": "507f1f77bcf86cd799439011",
   "title": "Learn Spring Boot",
+  "description": "What is Spring Boot?",
   "completed": false,
   "createdAt": "2024-01-15T10:30:00",
   "updatedAt": "2024-01-15T10:30:00"
@@ -164,6 +169,7 @@ mvn test
 ```json
 {
   "title": "Learn Spring Boot and MongoDB",
+  "description": "What is Spring Boot? and MongoDB?",
   "completed": true
 }
 ```
@@ -174,6 +180,7 @@ mvn test
 {
   "id": "507f1f77bcf86cd799439011",
   "title": "Learn Spring Boot and MongoDB",
+  "description": "Done!!",
   "completed": true,
   "createdAt": "2024-01-15T10:30:00",
   "updatedAt": "2024-01-15T14:00:00"
@@ -190,12 +197,7 @@ mvn test
 
 ---
 
-## ✅ Business Rules
-
-- Todo titles are required (1-200 characters)
-- Authentication will be added when Auth service is implemented
-
-## ✅ Project Structure
+## Project Structure
 
 ```
 src/main/java/com/example/todoapi/
@@ -227,7 +229,7 @@ src/test/java/com/example/todoapi/
     └── TodoControllerTest.java     # Controller unit tests
 ```
 
-## ✅ License
+## License
 
 MIT License
 
