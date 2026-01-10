@@ -50,6 +50,8 @@ springdoc.swagger-ui.path=/swagger-ui.html
 
 ```bash
 mvn spring-boot:run
+or
+./mvnw spring-boot:run
 ```
 
 The API will be available at:
@@ -62,140 +64,23 @@ The API will be available at:
 
 ```bash
 mvn test
+or
+./mvnw test
 ```
 
 ## API Endpoints
 
 > **Note:** You can explore and test all endpoints interactively at `http://localhost:8080/swagger-ui.html`
 
-### Create Todo
-
-**POST** `/api/todos`
-
-**Headers:**
-
-- `Content-Type: application/json`
-
-**Request Body:**
-
-```json
-{
-  "title": "Learn Spring Boot",
-  "description": "What is Spring Boot?"
-}
-```
-
-**Response:** `201 Created`
-
-```json
-{
-  "id": "507f1f77bcf86cd799439011",
-  "title": "Learn Spring Boot",
-  "description": "What is Spring Boot?",
-  "completed": false,
-  "createdAt": "2024-01-15T10:30:00",
-  "updatedAt": "2024-01-15T10:30:00"
-}
-```
-
----
-
-### Get All Todos
-
-**GET** `/api/todos`
-
-**Response:** `200 OK`
-
-```json
-[
-  {
-    "id": "507f1f77bcf86cd799439011",
-    "title": "Learn Spring Boot",
-    "description": "What is Spring Boot?",
-    "completed": false,
-    "createdAt": "2024-01-15T10:30:00",
-    "updatedAt": "2024-01-15T10:30:00"
-  },
-  {
-    "id": "507f1f77bcf86cd799439012",
-    "title": "Build REST API",
-    "description": "Done!!",
-    "completed": true,
-    "createdAt": "2024-01-15T11:00:00",
-    "updatedAt": "2024-01-15T12:00:00"
-  }
-]
-```
-
----
-
-### Get Todo by ID
-
-**GET** `/api/todos/{id}`
-
-**Response:** `200 OK`
-
-```json
-{
-  "id": "507f1f77bcf86cd799439011",
-  "title": "Learn Spring Boot",
-  "description": "What is Spring Boot?",
-  "completed": false,
-  "createdAt": "2024-01-15T10:30:00",
-  "updatedAt": "2024-01-15T10:30:00"
-}
-```
-
-**Error Response:** `404 Not Found`
-
-```json
-{
-  "message": "Todo not found with id: 507f1f77bcf86cd799439011"
-}
-```
-
----
-
-### Update Todo
-
-**PUT** `/api/todos/{id}`
-
-**Headers:**
-
-- `Content-Type: application/json`
-
-**Request Body:**
-
-```json
-{
-  "title": "Learn Spring Boot and MongoDB",
-  "description": "What is Spring Boot? and MongoDB?",
-  "completed": true
-}
-```
-
-**Response:** `200 OK`
-
-```json
-{
-  "id": "507f1f77bcf86cd799439011",
-  "title": "Learn Spring Boot and MongoDB",
-  "description": "Done!!",
-  "completed": true,
-  "createdAt": "2024-01-15T10:30:00",
-  "updatedAt": "2024-01-15T14:00:00"
-}
-```
-
----
-
-### Delete Todo
-
-**DELETE** `/api/todos/{id}`
-
-**Response:** `204 No Content`
-
----
+| Method | Endpoint          | Description       |
+|--------|-------------------|-------------------|
+| POST   | `/auth/register`  | Register user     |
+| POST   | `/auth/login`     | Login user        |
+| GET    | `/api/todos`      | List all todos    |
+| POST   | `/api/todos`      | Create a new todo |
+| GET    | `/api/todos/{id}` | Get a todo by ID  |
+| PATCH  | `/api/todos/{id}` | Update a todo     |
+| DELETE | `/api/todos/{id}` | Delete a todo     |
 
 ## Project Structure
 
